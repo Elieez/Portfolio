@@ -72,6 +72,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
         />
         <link
           href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,700&display=swap"
@@ -85,7 +88,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="relative min-h-screen w-full">
           <Image
-            src="/images/dmitry-voronov-ar9jizD0V88-unsplash.jpg"
+            src="/images/background.webp"
             alt="Background"
             fill
             className="object-cover object-center -z-10"
