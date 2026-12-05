@@ -35,7 +35,7 @@ export function getSiteTree(): { tree: TreeEntry[]; files: SiteFile[] } {
   }));
 
   const noteFiles: SiteFile[] = getNotes().map((n) => ({
-    href: `/notes/${n.slug}`,
+    href: `/notes/${encodeURIComponent(n.slug)}`,
     label: n.file,
     path: `notes/${n.file}`,
     draft: n.draft,

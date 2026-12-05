@@ -22,7 +22,7 @@ export default function NotesIndex() {
         {notes.map((n) => (
           <Link
             key={n.slug}
-            href={`/notes/${n.slug}`}
+            href={`/notes/${encodeURIComponent(n.slug)}`}
             className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-1 py-5 text-fg hover:bg-panel hover:text-fg"
           >
             <span className="w-[70px] text-comment">{n.date}</span>

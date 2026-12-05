@@ -5,6 +5,9 @@ import { renderInline, renderMarkdown } from "./markdown";
 
 const NOTES_DIR = path.join(process.cwd(), "content", "notes");
 
+/** Note file names double as URL slugs, so only allow URL-safe ones. */
+const NOTE_FILE = /^[a-z0-9][a-z0-9-]*\.md$/;
+
 export type Disclosure = "public" | "partial";
 
 export interface Note {
@@ -46,8 +49,8 @@ function readNote(file: string): Note {
     projectHtml: data.project ? renderInline(data.project) : undefined,
     summary: data.summary,
     draft: data.draft === "true",
-    // HTML comments are private notes-to-self: never ship them.
-    body: body.replace(/<!--[\s\S]*?-->/g, ""),
+    // Raw HTML, including <!-- comments -->, is dropped by the Markdown renderer.
+    body,
   };
 }
 
@@ -56,7 +59,12 @@ export function getNotes(): Note[] {
   if (!fs.existsSync(NOTES_DIR)) return [];
   return fs
     .readdirSync(NOTES_DIR)
-    .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
+    .filter((f) => {
+      if (f.startsWith("_") || !f.endsWith(".md")) return false;
+      if (NOTE_FILE.test(f)) return true;
+      console.warn(`notes: skipping "${f}": use lowercase letters, digits and dashes, e.g. 002-my-topic.md`);
+      return false;
+    })
     .map(readNote)
     .filter((n) => showDrafts || !n.draft)
     .sort((a, b) => b.slug.localeCompare(a.slug));

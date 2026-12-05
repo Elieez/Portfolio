@@ -18,7 +18,7 @@ export default function Terminal() {
       {latest.map((n) => (
         <div key={n.slug} className="truncate text-soft">
           <span className="text-peach">{n.date || "    "}</span>{" "}
-          <Link href={`/notes/${n.slug}`} className="text-soft hover:text-lime">
+          <Link href={`/notes/${encodeURIComponent(n.slug)}`} className="text-soft hover:text-lime">
             {n.file}
           </Link>
         </div>

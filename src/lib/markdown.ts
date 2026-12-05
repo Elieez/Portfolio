@@ -23,8 +23,35 @@ const redaction: TokenizerAndRendererExtension = {
   },
 };
 
+const SAFE_SCHEMES = new Set(["http", "https", "mailto"]);
+
+/** Relative links and http(s)/mailto only: no `javascript:`, `data:` and friends. */
+export function isSafeUrl(href: string): boolean {
+  const scheme = /^\s*([a-z][a-z0-9+.-]*):/i.exec(href);
+  return !scheme || SAFE_SCHEMES.has(scheme[1].toLowerCase());
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 const marked = new Marked({ gfm: true, async: false });
-marked.use({ extensions: [redaction] });
+marked.use({
+  extensions: [redaction],
+  renderer: {
+    // Raw HTML in Markdown (including <!-- comments -->) is never published.
+    html() {
+      return "";
+    },
+    // Returning false falls back to marked's default rendering for safe URLs.
+    link(token) {
+      return isSafeUrl(token.href) ? false : this.parser.parseInline(token.tokens);
+    },
+    image(token) {
+      return isSafeUrl(token.href) ? false : escapeHtml(token.text);
+    },
+  },
+});
 
 export function renderMarkdown(source: string): string {
   return marked.parse(source) as string;
