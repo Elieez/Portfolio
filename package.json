@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "postbuild": "node scripts/flatten-prefetch.mjs out"
   },
   "dependencies": {
-    "framer-motion": "^12.43.0",
+    "marked": "^18.4.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

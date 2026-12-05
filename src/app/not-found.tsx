@@ -1,19 +1,18 @@
 import Link from "next/link";
 
 export default function NotFound() {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center text-center p-4">
-        <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
-        <p className="mb-8">
-          Sorry, we couldn’t find the page you’re looking for.
-        </p>
-        <Link
-          href="/"
-          className="px-6 py-3 bg-primary text-white rounded hover:bg-primary-dark transition-colors"
-        >
-          Go Home
-        </Link>
-      </main>
-    );
-  }
-  
+  return (
+    <div className="flex max-w-[720px] flex-col gap-5">
+      <h1 className="font-display text-5xl font-bold tracking-tight">
+        404<span className="text-peach">_</span>
+      </h1>
+      <pre className="rounded-lg border border-line bg-panel px-4 py-3.5 text-[13px] leading-[1.8] text-soft">
+        <span className="text-peach">error</span> ENOENT: no such file or directory{"\n"}
+        <span className="text-comment">  at portfolio/ (the page you asked for doesn&apos;t exist)</span>
+      </pre>
+      <p className="font-sans text-soft">
+        Try <Link href="/">README.md</Link>, browse <Link href="/notes">notes/</Link>, or press Ctrl K to jump to a file.
+      </p>
+    </div>
+  );
+}

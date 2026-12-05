@@ -1,34 +1,33 @@
 import "./globals.css";
-import { ReactNode } from "react";
-import Navbar from "@/components/Navbar";
-import Image from "next/image";
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import type { ReactNode } from "react";
+import IdeChrome from "@/components/ide/IdeChrome";
+import Terminal from "@/components/ide/Terminal";
+import { getSiteTree } from "@/lib/files";
+import { projects } from "@/data/projects";
+
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-space-grotesk", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 const siteUrl = "https://elieez.dev";
-const siteTitle = "Elie Bou Absi - System Developer";
+const siteTitle = "Elie Bou Absi — Full-stack Developer";
 const siteDescription =
-  "Portfolio of Elie Bou Absi, a systems development student in Gothenburg specialising in C#, .NET, and scalable full-stack solutions.";
+  "Elie Bou Absi is a full-stack developer in Gothenburg building systems end to end: mostly C# and .NET, plus web and Flutter mobile apps. Projects and engineering notes.";
 
-export const metadata = {
+export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: siteTitle,
+  title: { default: siteTitle, template: "%s · Elie Bou Absi" },
   description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
     title: siteTitle,
     description: siteDescription,
     siteName: "Elie Bou Absi",
-    images: [
-      {
-        url: "/images/Ak_preview.PNG",
-        width: 1200,
-        height: 630,
-        alt: "Elie Bou Absi – System Developer Portfolio",
-      },
-    ],
+    images: [{ url: "/images/Ak_preview.PNG", width: 1674, height: 1007, alt: "Elie Bou Absi — Full-stack Developer" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -38,18 +37,16 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico', type: 'image/x-icon' },
-      { url: '/my-favicon/web-app-manifest-192x192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/my-favicon/web-app-manifest-512x512.png', sizes: '512x512', type: 'image/png' },
-      { url: '/my-favicon/icon0.svg', type: 'image/svg+xml' },
-      { url: '/my-favicon/icon1.png', sizes: '96x96', type: 'image/png' },
+      { url: "/favicon.ico", type: "image/x-icon" },
+      { url: "/my-favicon/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/my-favicon/web-app-manifest-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/my-favicon/icon0.svg", type: "image/svg+xml" },
+      { url: "/my-favicon/icon1.png", sizes: "96x96", type: "image/png" },
     ],
-    apple: '/my-favicon/apple-icon.png',
+    apple: "/my-favicon/apple-icon.png",
   },
-  manifest: '/my-favicon/manifest.json',
-  appleWebApp: {
-    title: "Elie's Portfolio",
-  },
+  manifest: "/my-favicon/manifest.json",
+  appleWebApp: { title: "Elie's Portfolio" },
 };
 
 const jsonLd = {
@@ -57,48 +54,24 @@ const jsonLd = {
   "@type": "Person",
   name: "Elie Bou Absi",
   url: siteUrl,
-  jobTitle: "System Developer",
+  jobTitle: "Full-stack Developer",
   description: siteDescription,
-  sameAs: [
-    "https://github.com/Elieez",
-    "https://www.linkedin.com/in/elie-bou-absi-5b722123a/",
-  ],
+  sameAs: ["https://github.com/Elieez", "https://www.linkedin.com/in/elie-bou-absi-5b722123a/"],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const { tree, files } = getSiteTree();
+  const buildingProject = projects.find((p) => p.status === "building");
+  const building = buildingProject && files.find((f) => f.href === `/projects/${buildingProject.slug}`);
+
   return (
-    <html lang="en">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-          integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,700&display=swap"
-          rel="stylesheet"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
+    <html lang="en" className={`${jetbrains.variable} ${spaceGrotesk.variable} ${inter.variable}`}>
       <body>
-        <div className="relative min-h-screen w-full">
-          <Image
-            src="/images/background.webp"
-            alt="Background"
-            fill
-            className="object-cover object-center -z-10"
-            priority
-            quality={85}
-          />
-          <Navbar />
-          <main>{children}</main>
-        </div>
-    </body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <IdeChrome tree={tree} files={files} building={building} terminal={<Terminal />}>
+          {children}
+        </IdeChrome>
+      </body>
     </html>
   );
 }

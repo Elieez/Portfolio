@@ -1,66 +1,134 @@
+import { showDrafts } from "@/lib/env";
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+export interface ArchitectureBox {
+  kind: string;
+  label: string;
+  tone: "sky" | "violet" | "peach" | "lime";
+}
+
 export interface Project {
-    id: string;
-    title: string;
-    description: string;
-    longDescription?: string;
-    image: string;
-    github?: string;
-    githubBackend?: string;
-    githubFrontend?: string;
-    website?: string;
-    nuget?: string;
-    tech?: string[];
-  }
-  
-  export const projects: Project[] = [
-    {
-      id: "1",
-      title: "AZDOI",
-      description:`AZDOI is a .NET tool that automates documentation for Azure DevOps organizations 
-      by inventorying projects and repositories via the Azure DevOps REST API, then generating structured Markdown files for static site creation.`,
+  slug: string;
+  /** Name shown in the explorer and tab bar. */
+  file: string;
+  title: string;
+  summary: string;
+  /** C#-flavoured snippet shown in the editor pane. */
+  code: string;
+  /** Longer write-up, in Markdown. `||text||` is redacted. */
+  about?: string;
+  image?: { src: string; width: number; height: number; alt: string; light?: boolean };
+  /** Shown when there is no image yet, e.g. for an app still in progress. */
+  architecture?: ArchitectureBox[];
+  links: ProjectLink[];
+  tech: string[];
+  status?: "building" | "shipped";
+  /** Hidden from production builds until it's ready. */
+  draft?: boolean;
+}
 
-      longDescription: `AZDOI is a .NET tool developed at WCOM that streamlines the documentation of Azure DevOps organizations. 
-      It connects to the Azure DevOps REST API using a personal access token or Azure Entra ID, 
-      inventories projects and repositories—including branches, tags, and README content—and organizes the data into Markdown files. 
-      These files serve as a comprehensive source for building a static website.
-      Future updates may expand documentation to cover work items, pipelines, and release definitions.`,
-      
-      image: "/images/azdoi.webp",
-      github: "https://github.com/WCOMAB/AZDOI",
-      nuget: "https://www.nuget.org/packages/AZDOI",
-      tech: ["C#", ".NET", "Azure DevOps", "NuGet"],
-    },
-    {
-      id: "2",
-      title: "AktieKoll",
-      description: "AktieKoll is a full-stack system for tracking Swedish insider trades — a .NET 10 REST API with automated data pipelines, real-time email and Discord alerts, and a Next.js frontend with live stock charts and a personal follow system.",
-      longDescription: `AktieKoll is a full-stack app for tracking Swedish insider trades, sourced directly from Finansinspektionen.
+const allProjects: Project[] = [
+  {
+    slug: "aktiekoll",
+    file: "AktieKoll.cs",
+    title: "AktieKoll",
+    summary:
+      "Full-stack system for tracking Swedish insider trades — a .NET 10 API with automated data pipelines, email and Discord alerts, and a Next.js frontend.",
+    code: `/// Full-stack system for tracking Swedish insider trades,
+/// sourced from Finansinspektionen.
+public sealed class AktieKoll : IProject
+{
+    public Stack Backend  => [".NET 10", "PostgreSQL", "Docker"];
+    public Stack Frontend => ["Next.js", "TypeScript"];
+    public Cron  Pipeline => Cron.Every(6.Hours());
+    public Alert Notify   => Alert.Email | Alert.Discord;
+    public Auth  Auth     => Auth.Jwt | Auth.Google;
+    public Uri   Live     => new("https://www.aktiekoll.com");
+}`,
+    about: `AktieKoll tracks Swedish insider trades, sourced directly from Finansinspektionen.
 
-Every 6 hours, a GitHub Actions pipeline fetches the latest trade data, matches each transaction to a stock ticker via a PostgreSQL company table, and saves any new records. Users who follow those companies are then notified automatically.
+Every 6 hours a GitHub Actions pipeline fetches the latest trade data, matches each transaction to a stock ticker via a PostgreSQL company table, and saves any new records. Users who follow those companies are then notified automatically.
 
-Alerts are sent via HTML email or Discord webhooks. Each user can follow up to 3 companies and toggle each notification channel independently.
+Alerts go out as HTML email or Discord webhooks. Each user can follow up to 3 companies and toggle each channel independently.
 
-Auth includes JWT access tokens, HTTP-only refresh cookies, Google OAuth, email verification, password reset, account lockout, and GDPR-compliant account deletion.
+## Backend
 
-The backend follows Clean Architecture — split into the main API, a trade-fetching cron job, a monthly company-sync job, and a test suite with xUnit, Moq, and FluentAssertions.
+- Clean Architecture, split into the API, a trade-fetching cron job, a monthly company-sync job and a test suite (xUnit, Moq, FluentAssertions).
+- Auth with JWT access tokens, HTTP-only refresh cookies, Google OAuth, email verification, password reset, account lockout and GDPR-compliant account deletion.
 
-The Next.js frontend shows a paginated trade feed, company pages with 1-year price charts, buy/sell markers, donut charts, and a debounced search — with full auth flows and dark/light mode.`, 
-      
-      image: "/images/Ak_preview.PNG",
-      githubBackend: "https://github.com/Elieez/AktieKoll",
-      githubFrontend: "https://github.com/Elieez/aktiekollwebb",
-      website: "https://www.aktiekoll.com",
-      tech: [
-        "C#",
-        ".NET",
-        "PostgreSQL",
-        "Next.js",
-        "TypeScript",
-        "Docker",
-        "Azure",
-        "Vercel",
-        "GitHub Actions",
-        "xUnit"
-      ]
-    }
-  ];
+## Frontend
+
+- Next.js with a paginated trade feed, company pages with 1-year price charts and buy/sell markers, donut charts and debounced search.
+- Full auth flows and dark/light mode.`,
+    image: { src: "/images/Ak_preview.PNG", width: 1674, height: 1007, alt: "AktieKoll trade feed" },
+    links: [
+      { label: "live site", href: "https://www.aktiekoll.com" },
+      { label: "backend", href: "https://github.com/Elieez/AktieKoll" },
+      { label: "frontend", href: "https://github.com/Elieez/aktiekollwebb" },
+    ],
+    tech: ["C#", ".NET 10", "PostgreSQL", "Next.js", "TypeScript", "Docker", "Azure", "Vercel", "GitHub Actions", "xUnit"],
+    status: "shipped",
+  },
+  {
+    slug: "azdoi",
+    file: "AZDOI.cs",
+    title: "AZDOI",
+    summary:
+      ".NET tool that documents Azure DevOps organizations: it inventories projects and repositories and generates Markdown for a static site.",
+    code: `// Built at WCOM. Inventories an Azure DevOps org
+// and generates Markdown for a static docs site.
+var org   = await AzureDevOps.ConnectAsync(pat ?? entraId);
+var repos = await org.Projects
+    .SelectMany(p => p.Repositories)
+    .Include("branches", "tags", "README");
+
+await Markdown.WriteSiteAsync(repos, "./docs");`,
+    about: `AZDOI is a .NET tool developed at WCOM that streamlines documenting Azure DevOps organizations.
+
+It connects to the Azure DevOps REST API with a personal access token or Azure Entra ID, inventories projects and repositories (branches, tags and README content) and organizes everything into Markdown files that feed a static website.
+
+Future updates may cover work items, pipelines and release definitions.`,
+    image: { src: "/images/azdoi.webp", width: 1200, height: 800, alt: "AZDOI", light: true },
+    links: [
+      { label: "github", href: "https://github.com/WCOMAB/AZDOI" },
+      { label: "nuget", href: "https://www.nuget.org/packages/AZDOI" },
+    ],
+    tech: ["C#", ".NET", "Azure DevOps", "NuGet"],
+    status: "shipped",
+  },
+  {
+    // TODO: give the app its real name, a one-line summary and a screenshot, then remove `draft`.
+    slug: "app",
+    file: "[App].cs",
+    title: "[App]",
+    summary: "[One line on what the app does]",
+    code: `/// [One line on what the app does]
+/// Status: in progress. Follow along in notes/
+public sealed class App : IProject
+{
+    public Stack  Backend    => [".NET"];
+    public Stack  BackOffice => ["Vite"];
+    public Stack  Mobile     => ["Flutter"];
+    public Status Status     => Status.Building;
+}`,
+    architecture: [
+      { kind: "Mobile", label: "Flutter app", tone: "peach" },
+      { kind: "Core", label: ".NET API", tone: "sky" },
+      { kind: "Back office", label: "Vite web app", tone: "violet" },
+    ],
+    links: [],
+    tech: [".NET", "Flutter", "Dart", "Vite"],
+    status: "building",
+    draft: true,
+  },
+];
+
+export const projects = allProjects.filter((p) => showDrafts || !p.draft);
+
+export function getProject(slug: string): Project | undefined {
+  return projects.find((p) => p.slug === slug);
+}
